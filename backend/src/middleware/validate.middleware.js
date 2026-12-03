@@ -29,6 +29,10 @@ export const rsvpValidationRules = [
     .trim()
     .isLength({ max: 100 })
     .withMessage('Thông tin nhiệm kì tối đa 100 ký tự'),
+
+  body('consent')
+    .custom((value) => value === true || value === 'true')
+    .withMessage('Vui lòng đánh dấu đồng ý để Ban Tổ chức tiếp nhận thông tin'),
 ];
 
 export function handleValidationErrors(req, res, next) {

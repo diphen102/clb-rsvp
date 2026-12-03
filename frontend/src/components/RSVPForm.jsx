@@ -10,6 +10,7 @@ const INITIAL_FORM = {
   term: '',
   attending: 'yes',
   guestCount: 1,
+  consent: false,
 };
 
 export default function RSVPForm({ onSuccess }) {
@@ -17,10 +18,12 @@ export default function RSVPForm({ onSuccess }) {
   const [fieldErrors, setFieldErrors] = useState({});
   const [submitError, setSubmitError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showPrivacyNote, setShowPrivacyNote] = useState(false);
 
   function handleChange(e) {
-    const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
+    const { name, value, type, checked } = e.target;
+    const nextValue = type === 'checkbox' ? checked : value;
+    setForm((prev) => ({ ...prev, [name]: nextValue }));
     if (fieldErrors[name]) {
       setFieldErrors((prev) => {
         const next = { ...prev };
@@ -62,6 +65,10 @@ export default function RSVPForm({ onSuccess }) {
       }
     }
 
+    if (!form.consent) {
+      errors.consent = 'Vui lòng đánh dấu đồng ý để Ban Tổ chức tiếp nhận thông tin';
+    }
+
     return errors;
   }
 
@@ -85,6 +92,7 @@ export default function RSVPForm({ onSuccess }) {
         email: form.email.trim(),
         term: form.term.trim(),
         attending: form.attending,
+        consent: form.consent,
         ...(form.attending === 'yes' ? { guestCount: Number(form.guestCount) } : {}),
       };
 
@@ -263,6 +271,42 @@ export default function RSVPForm({ onSuccess }) {
                 )}
               </div>
             )}
+
+            <div className={`envelope-consent-box ${fieldErrors.consent ? 'has-error' : ''}`}>
+              <label className="envelope-consent-label" htmlFor="consent">
+                <input
+                  id="consent"
+                  name="consent"
+                  type="checkbox"
+                  checked={form.consent}
+                  onChange={handleChange}
+                  className="envelope-consent-checkbox"
+                />
+                <span className="envelope-consent-text">
+                  Tôi đồng ý cung cấp họ tên, số điện thoại, email và thông tin nhiệm kì để Ban Tổ chức CLB Sinh Nhật Hồng Tuổi 18 – HMCN liên hệ xác nhận, đón tiếp và gửi thông báo liên quan đến Lễ kỷ niệm 20 năm thành lập CLB theo quy định về bảo vệ dữ liệu cá nhân.{' '}
+                  <button
+                    type="button"
+                    className="envelope-privacy-toggle"
+                    onClick={() => setShowPrivacyNote((prev) => !prev)}
+                  >
+                    {showPrivacyNote ? 'Thu gọn' : 'Xem chi tiết'}
+                  </button>
+                </span>
+              </label>
+
+              {showPrivacyNote && (
+                <div className="envelope-privacy-detail">
+                  <p>
+                    <strong>Mục đích &amp; phạm vi sử dụng:</strong> Thông tin của bạn chỉ được Ban Tổ chức CLB sử dụng cho công tác tổ chức, điểm danh, đón tiếp và gửi thư mời/thông tin sự kiện qua email hoặc điện thoại; không chia sẻ cho bên thứ ba cho mục đích thương mại.
+                  </p>
+                  <p>
+                    <strong>Quyền của bạn:</strong> Bạn có quyền yêu cầu xem, chỉnh sửa, rút lại sự đồng ý hoặc xóa dữ liệu cá nhân bất cứ lúc nào bằng cách liên hệ trực tiếp với Ban Tổ chức CLB.
+                  </p>
+                </div>
+              )}
+
+              {fieldErrors.consent && <span className="envelope-error">{fieldErrors.consent}</span>}
+            </div>
 
             {submitError && <p className="envelope-general-error">{submitError}</p>}
 
